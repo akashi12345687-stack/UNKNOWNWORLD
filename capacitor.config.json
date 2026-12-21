@@ -1,5 +1,6 @@
 {
   "appId": "com.akashi.unknownworld",
   "appName": "UNKNOWN WORLD",
+  "android": { "adjustMarginsForEdgeToEdge": "auto" },
   "webDir": "www"
 }

@@ -1,0 +1,21 @@
+:root {
+  --top57: env(safe-area-inset-top, 0px);
+  --bottom57: env(safe-area-inset-bottom, 0px);
+  --side57: max(10px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+}
+main {padding: calc(16px + var(--top57)) var(--side57) calc(108px + var(--bottom57))}
+nav {padding-inline:var(--side57); padding-bottom:calc(6px + var(--bottom57))}
+button, input, select, .field44 {touch-action:manipulation}
+button, nav button {min-height:44px}
+.title08 {padding:var(--top57) var(--side57) var(--bottom57);justify-content:safe center}
+.panel {scroll-margin-top:calc(8px + var(--top57))}
+.field44 {display:block;width:100%;height:auto;margin:10px auto 0;cursor:pointer;user-select:none}
+.range57 {fill:#fcffe80a;stroke:#fffff5a8;stroke-width:1.4}
+.legend57 {display:flex;align-items:center;justify-content:space-between;min-height:54px;gap:4px;font:13px/1.65 system-ui,sans-serif;color:#fff3d6}
+.legend57 b {color:#ffe497}
+.legend57 strong {color:#ffbe92}
+.legend57 button {padding:6px 10px;white-space:nowrap}
+@media(max-width:380px){
+  nav {gap:1px;padding-inline:max(2px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  nav button {padding:4px 1px;overflow-wrap:anywhere}
+}
