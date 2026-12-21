@@ -47,7 +47,12 @@ case "$PATH:" in "$_uw_path:"*) ;; *) export PATH="$_uw_path:$PATH";; esac
 if [[ ! -v _UW_BASE ]]; then export _UW_BASE="${JAVA_TOOL_OPTIONS:-}"; fi
 _uw_opts=$(python3 - <<'PY'
 import os,re,urllib.parse
-opts=['-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts']
+opts=[]
+store='/etc/ssl/certs/java/cacerts'
+if os.path.isfile(store) and os.path.getsize(store):
+    opts.append('-Djavax.net.ssl.trustStore='+store)
+elif not os.path.isfile(os.path.join(os.environ['JAVA_HOME'],'lib/security/cacerts')):
+    raise SystemExit('No usable Java certificate store')
 for proto in ('http','https'):
     raw=os.getenv(proto.upper()+'_PROXY') or os.getenv(proto+'_proxy')
     if not raw: continue
@@ -58,7 +63,12 @@ for proto in ('http','https'):
 print(' '.join(opts))
 PY
 ) || return 1
-test -s /etc/ssl/certs/java/cacerts || return 1
+if [[ -s /etc/ssl/certs/java/cacerts ]]; then
+  echo "Using system CA store" >&2
+else
+  test -s "$JAVA_HOME/lib/security/cacerts" || return 1
+  echo "Using Temurin CA store" >&2
+fi
 export JAVA_TOOL_OPTIONS="${_UW_BASE:+$_UW_BASE }$_uw_opts"
 unset _uw_opts _uw_path root
 ENV
