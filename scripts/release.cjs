@@ -50,17 +50,29 @@ const tested = process.argv.includes('--tested') && /^\d+$/.test(run) && /^[0-9a
 const url = tested ? repo+'/actions/runs/'+run : repo+'/actions/workflows/android.yml?query=branch%3Apreview';
 const artifact = tested && /^\d+$/.test(process.env.UW_ARTIFACT_ID)
   ? url+'/artifacts/'+process.env.UW_ARTIFACT_ID : url+'#artifacts';
+const screenshotArtifact = tested && /^\d+$/.test(process.env.UW_SCREENSHOT_ARTIFACT_ID)
+  ? url+'/artifacts/'+process.env.UW_SCREENSHOT_ARTIFACT_ID : null;
+const screenshotFiles = ['portal.png','exploration.png'];
+const hasScreenshots = tested && screenshotFiles.every(n=>fs.existsSync('out/screenshots/'+n));
+const screenshotSection = hasScreenshots
+  ? '<div class="actual-screen"><h3>実際のゲーム画面</h3><a href="./screenshots/exploration.png"><img loading="lazy" src="./screenshots/exploration.png" alt="自動操作テスト中の探索画面"></a><p>Chromiumで撮影した開発版の画面です。Android実機ではありません。</p>'+
+    (screenshotArtifact ? '<p><a href="'+screenshotArtifact+'">画面画像を取得 ↗</a></p>' : '')+'</div>' : '';
 const html = fs.readFileSync('portal/index.html','utf8')
   .replaceAll('{{version}}',label).replaceAll('{{actions}}',url)
   .replace('{{artifact}}',artifact)
   .replace('{{result}}',tested ? 'テスト・APK検証 合格 · '+process.env.GITHUB_SHA.slice(0,7) : '実行履歴を確認')
-  .replace('{{notes}}',()=>notes);
+  .replace('{{notes}}',()=>notes)
+  .replace('{{screenshots}}',()=>screenshotSection);
 // Only approved runtime files go to Pages. Never copy a checkout or a signing directory.
 fs.rmSync('dist',{recursive:true,force:true});
 for (const name of ['index.html','game.js','explore.css','explore.js',...files]) {
   const to = 'dist/play/'+name;
   fs.mkdirSync(require('node:path').dirname(to),{recursive:true});
   fs.copyFileSync('www/'+name,to);
+}
+if (hasScreenshots) {
+  fs.mkdirSync('dist/screenshots',{recursive:true});
+  for (const name of screenshotFiles) fs.copyFileSync('out/screenshots/'+name,'dist/screenshots/'+name);
 }
 fs.writeFileSync('dist/index.html',html);
 console.log('Ver.'+label+' / 46 assets verified / dist/play/');
