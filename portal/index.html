@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNKNOWN WORLD · 開発ポータル</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f2e6;color:#153d36;font:16px/1.7 system-ui,sans-serif}main,header,footer{width:min(1120px,92%);margin:auto}
+header,nav,footer,.actions{display:flex;align-items:center;justify-content:space-between;gap:24px}
+header{padding:23px 0}header a,footer a,a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.brand{display:flex;align-items:center;gap:12px;font:bold 14px Georgia,serif;letter-spacing:2px}nav{font-size:14px}
+.hero{background:linear-gradient(90deg,#0c302aed 0%,#12352cb8 31%,transparent 69%),url('./play/assets/images/a365606d2031516c.webp') center 40%/cover;border-radius:20px;color:#fff9e7;padding:clamp(32px,6vw,86px);box-shadow:0 10px 26px #3c38151c}
+small{font-weight:600;letter-spacing:1.5px;font-size:12px}.hero small{color:#ffe09a}
+h1{font:normal clamp(48px,6.2vw,92px)/.96 Georgia,serif;letter-spacing:-.04em;margin:22px 0 12px}
+.hero p{letter-spacing:.16em;font:17px 'Yu Mincho',serif;margin:16px 0 34px}
+.play{display:inline-flex;gap:30px;align-items:center;padding:14px 28px;border-radius:40px;background:#ffdc8b;color:#173b31;font-weight:bold}
+.play:hover{background:#ffeab8;text-decoration:none}.actions{background:#e5e8d8;border:1px solid #cdd6c0;border-radius:14px;margin:24px 0 42px;padding:22px 30px;flex-wrap:wrap}
+.actions a{font-size:14px;font-weight:600;border-bottom:1px solid #517060;padding:8px 0}.actions div{flex:1}.actions small{color:#526852;display:block}
+h2{font:600 26px 'Yu Mincho',serif;margin:0 0 22px}h3{margin:0 0 8px;font-size:18px}
+section{display:grid;grid-template-columns:2fr 1fr;gap:52px}article{border-top:1px solid #c9c8b6;display:flex;align-items:baseline;gap:24px;padding:22px 0}article b{font:italic 18px Georgia;color:#855922;white-space:nowrap}article p,aside p{font-size:14px;color:#44594c;margin:4px 0}
+aside img{width:100%;object-fit:cover;aspect-ratio:2;border-radius:12px;margin-bottom:12px}aside{align-self:start}
+footer{margin-top:45px;border-top:1px solid #c9c8b6;padding:25px 0;font-size:12px;color:#536859}
+@media(max-width:720px){section{grid-template-columns:1fr;gap:24px}.brand{font-size:11px;letter-spacing:1px}nav{gap:12px;font-size:12px}header{gap:6px}header svg{width:25px}.hero{background-position:60% center;padding:105px 22px 26px;background-image:linear-gradient(0deg,#092720fa,#09272090 50%,transparent),url('./play/assets/images/a365606d2031516c.webp')}.actions{padding:18px;gap:12px}.actions div{flex-basis:100%}article{gap:12px;flex-direction:column}h1{font-size:clamp(37px,11vw,56px)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor"/><path fill="currentColor" d="M20 0 24 16 40 20 24 24 20 40 16 24 0 20 16 16Z"/><circle fill="#f6f2e6" cx="20" cy="20" r="3"/></svg>AKASHI APP STUDIO</div>
+<nav><a href="#build">テスト結果</a><a href="#news">更新履歴</a></nav></header>
+<main>
+<div class="hero">
+<small>開発ポータル　 /　 Ver.{{version}}</small>
+<h1>UNKNOWN<br>WORLD</h1><p>星晶石と風のキャラバン</p>
+<a class="play" href="./play/">ブラウザで遊ぶ <span aria-hidden="true">▶</span></a>
+</div>
+<div id="build" class="actions">
+<div><small>開発ビルド　 /　 Ver.{{version}}</small><strong>{{result}}</strong></div>
+<a href="{{actions}}">テスト結果を見る ↗</a>
+<a href="{{artifact}}">Android APK の取得 ↗</a>
+</div>
+<section>
+<div id="news"><h2>更新履歴</h2>{{notes}}</div>
+<aside><img src="./play/assets/images/e8661268e0841d63.webp" alt="風の谷の街道"><h3>旅の記録を引き継ぐには</h3>
+<p>ブラウザ版の進行はこの端末のブラウザに保存されます。端末の変更前に「設定」からバックアップを保存してください。</p>
+<p>APK は GitHub にログインし、成功した実行の Artifacts から取得できます。保存期間は7日間です。CI 版は検証用の一時署名です。既存アプリの更新には使わないでください。</p></aside>
+</section></main>
+<footer>AKASHI APP STUDIO<a href="#">ページの先頭へ ↑</a></footer>
+</body></html>

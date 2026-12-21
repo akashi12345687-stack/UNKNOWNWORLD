@@ -4,7 +4,11 @@
   "private": true,
   "scripts": {
     "android:init": "cap add android && node scripts/android-version.cjs",
-    "android:sync": "cap sync android && node scripts/android-version.cjs"
+    "android:sync": "cap sync android && node scripts/android-version.cjs",
+    "version:sync": "node scripts/release.cjs --write",
+    "web": "node scripts/release.cjs",
+    "test": "node --check www/game.js && node --check www/explore.js && npm run web && python3 tests/explore.py && python3 tests/portal.py",
+    "apk": "bash scripts/build-apk.sh"
   },
   "dependencies": {
     "@capacitor/app": "7.1.0",

@@ -1,0 +1,54 @@
+"""Exercise the Pages subpath, synthetic saves and invalid-save protection."""
+import json
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+base = 'https://localhost/UNKNOWNWORLD/'
+root = Path('dist').resolve()
+version = json.loads(Path('releases.json').read_text())[0]['version']
+def respond(route):
+    url = route.request.url
+    if not url.startswith(base):
+        return route.abort()
+    path = (root/url[len(base):]).resolve()
+    assert path.is_relative_to(root)
+    if path.is_dir():
+        path = path/'index.html'
+    route.fulfill(path=str(path))
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or
+                                 ('/usr/bin/chromium' if Path('/usr/bin/chromium').exists() else None))
+    p = browser.new_page(is_mobile=True,has_touch=True,offline=True)
+    errors = []
+    p.on('pageerror',lambda e: errors.append(str(e)))
+    p.on('dialog',lambda d: d.accept())
+    p.route('**/*',respond)
+    p.goto(base)
+    for width in [320,390,1024]:
+        p.set_viewport_size({'width':width,'height':825})
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+    assert version in p.locator('article b').first.inner_text()
+    assert p.locator('#build a').count()==2
+    p.set_viewport_size({'width':390,'height':825})
+    if os.getenv('UW_SCREENSHOT'):
+        p.screenshot(path=os.environ['UW_SCREENSHOT'],full_page=True)
+    p.locator('.play').tap()
+    p.wait_for_url(base+'play/')
+    assert version in p.title()
+    save = dict(xp=32,crystal=3,done=[0],entries=[],found35=['wind:0','water:1'],
+                clues37=['wind:0'],travel09=dict(current='water',visited=['wind','water'],finished=[]))
+    p.evaluate("d=>localStorage.setItem('unknown-world-v01',JSON.stringify(d))",save)
+    p.reload()
+    assert not p.evaluate('loadWarning09')
+    p.evaluate('start(false);show("explore31");step31(1,0);show("home");save()')
+    p.reload()
+    actual = p.evaluate('s')
+    assert all(actual[k]==v for k,v in save.items())
+    p.evaluate("localStorage.setItem('unknown-world-v01','{bad')")
+    p.reload()
+    assert p.evaluate("!!loadWarning09 && !save() && localStorage.getItem('unknown-world-v01')==='{bad'")
+    assert not errors,errors
+    browser.close()
+    print('Mobile portal, offline subpath, regional discoveries, corrupt-save protection OK')

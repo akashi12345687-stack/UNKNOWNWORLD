@@ -1,26 +1,98 @@
-name: Android debug APK
+name: UNKNOWNWORLD preview
 on:
+  push:
+    branches: [preview]
+    paths-ignore: ['docs/**', 'README.md', 'AGENTS.md']
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: unknownworld-preview-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  verify:
+    if: github.ref == 'refs/heads/preview' && github.repository == 'akashi12345687-stack/UNKNOWNWORLD' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - uses: actions/setup-java@v4
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
         with:
-          distribution: temurin
-          java-version: '21'
-      - run: npm install
-      - run: node --check www/game.js && node --check www/explore.js
-      - run: npm run android:init
-      - run: npm run android:sync
-      - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
+          python-version: '3.12'
+      - name: Install locked dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          python3 -m pip install playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+      - name: Test gameplay, portal, saves and assets
+        run: |
+          npm test
+          echo '### Chromium・旧セーブ互換性・素材46点の検証に合格' >> "$GITHUB_STEP_SUMMARY"
+      - name: Install verified JDK and Android SDK
+        run: |
+          UW_LICENSE_DIR="$ANDROID_HOME/licenses" UW_ROOT="$RUNNER_TEMP/uw" bash scripts/setup-android.sh
+          grep '^SUCCESS ' "$RUNNER_TEMP/uw/status"
+      - name: Build and verify debug APK
+        run: |
+          source "$RUNNER_TEMP/uw/env.sh"
+          npm run apk
+          echo '### APK の署名、アプリ ID、版、同梱ファイルを確認済み' >> "$GITHUB_STEP_SUMMARY"
+          cat out/*.sha256 >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        id: apk
         with:
-          name: unknown-world-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: UNKNOWNWORLD-debug-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            out/*.apk
+            out/*.apk.sha256
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Link the verified run and APK
+        env:
+          UW_ARTIFACT_ID: ${{ steps.apk.outputs.artifact-id }}
+        run: node scripts/release.cjs --tested
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+          retention-days: 1
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check Pages source and prevent stale reruns
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/preview" --jq .sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo 'A newer preview exists. Skipping deployment.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ $(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages) != true ]]; then
+            echo '::warning::Enable Settings > Pages > GitHub Actions, then rerun this job.'
+            echo 'Pages 未設定。Settings → Pages → GitHub Actions を選択して再実行してください。' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" = workflow
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/deploy-pages@v4
+        if: steps.pages.outputs.ready == 'true'
+        id: deployment

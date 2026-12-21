@@ -5,3 +5,7 @@ android/app/build/
 *.jks
 *.keystore
 .env*
+/android/
+/dist/
+/out/
+__pycache__/

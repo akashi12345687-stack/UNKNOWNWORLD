@@ -1,10 +1,11 @@
 """Run from the repository root with Playwright and system Chromium."""
 import json
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 def run(playwright):
-    browser = playwright.chromium.launch(executable_path='/usr/bin/chromium')
+    browser = playwright.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or ('/usr/bin/chromium' if Path('/usr/bin/chromium').exists() else None))
     p = browser.new_page(viewport={'width':360,'height':760}, has_touch=True, is_mobile=True)
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
@@ -17,7 +18,8 @@ def run(playwright):
     }}}""")
     p.goto('https://localhost/index.html')
     js = p.evaluate
-    assert 'Ver.0.57' in p.locator('#titleScreen').inner_text()
+    version = json.loads(Path('package.json').read_text())['version'].removesuffix('.0')
+    assert 'Ver.'+version in p.locator('#titleScreen').inner_text()
     p.locator('#titleScreen button').last.tap()
     p.get_by_text('街道を歩く',exact=True).first.tap()
     print('map',js('[page,region31,pos31]'),errors)
@@ -55,7 +57,7 @@ def run(playwright):
     p.keyboard.press('Escape')
     assert js('page')=='home'
     p.locator('nav button').last.tap()
-    assert 'Ver.0.57' in p.locator('#view').inner_text()
+    assert 'Ver.'+version in p.locator('#view').inner_text()
     print('touch, discovery, followers, cancel, workshop, back OK')
     for region in js('Object.keys(terrain32)'):
         js("id=>{s.travel09.visited=Object.keys(terrain32);s.travel09.current=id;show('explore31')}",region)
