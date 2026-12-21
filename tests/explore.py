@@ -31,10 +31,6 @@ def run(playwright):
         p.wait_for_function("!document.querySelector('.legend57 button')")
         assert not errors, errors
     assert p.locator('.range57 rect').count()==44
-    if os.getenv('UW_GAME_SCREENSHOT'):
-        p.locator('.field44').scroll_into_view_if_needed()
-        p.evaluate('document.fonts.ready')
-        p.screenshot(path=os.environ['UW_GAME_SCREENSHOT'], full_page=True, animations='disabled')
     tap(0,0)
     assert js('pos31')==[3,3]
     tap(1,1)
@@ -62,6 +58,17 @@ def run(playwright):
     assert js('page')=='home'
     p.locator('nav button').last.tap()
     assert 'Ver.'+version in p.locator('#view').inner_text()
+    if os.getenv('UW_GAME_SCREENSHOT'):
+        shot = browser.new_page(viewport={'width':390,'height':825}, has_touch=True, is_mobile=True)
+        shot.route('**/*', lambda r: r.fulfill(path=str(Path('www') / r.request.url.split('https://localhost/')[1]))
+                   if r.request.url.startswith('https://localhost/') else r.abort())
+        shot.goto('https://localhost/index.html')
+        shot.locator('#titleScreen button').last.tap()
+        shot.get_by_text('街道を歩く',exact=True).first.tap()
+        shot.locator('.field44').wait_for()
+        shot.evaluate('document.fonts.ready')
+        shot.screenshot(path=os.environ['UW_GAME_SCREENSHOT'], full_page=True, animations='disabled')
+        shot.close()
     print('touch, discovery, followers, cancel, workshop, back OK')
     for region in js('Object.keys(terrain32)'):
         js("id=>{s.travel09.visited=Object.keys(terrain32);s.travel09.current=id;show('explore31')}",region)
