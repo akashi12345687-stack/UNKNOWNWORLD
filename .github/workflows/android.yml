@@ -3,6 +3,9 @@ on:
   push:
     branches: [preview]
     paths-ignore: ['docs/**', 'README.md', 'AGENTS.md']
+  pull_request:
+    branches: [preview]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +15,11 @@ concurrency:
 
 jobs:
   verify:
-    if: github.ref == 'refs/heads/preview' && github.repository == 'akashi12345687-stack/UNKNOWNWORLD' && !github.event.repository.private
+    if: >-
+      github.repository == 'akashi12345687-stack/UNKNOWNWORLD' && !github.event.repository.private &&
+      (github.ref == 'refs/heads/preview' ||
+      (github.event_name == 'pull_request' && github.base_ref == 'preview' &&
+      github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -31,16 +38,52 @@ jobs:
           python3 -m pip install playwright==1.55.0
           python3 -m playwright install --with-deps chromium
       - name: Test gameplay, portal, saves and assets
+        env:
+          UW_SCREENSHOT: out/screenshots/portal.png
+          UW_GAME_SCREENSHOT: out/screenshots/exploration.png
         run: |
+          mkdir -p out/screenshots
           npm test
+          test -s out/screenshots/portal.png
+          test -s out/screenshots/exploration.png
           echo '### Chromium・旧セーブ互換性・素材46点の検証に合格' >> "$GITHUB_STEP_SUMMARY"
-      - name: Install verified JDK and Android SDK
+      - uses: actions/upload-artifact@v4
+        id: screenshots
+        with:
+          name: UNKNOWNWORLD-screenshots-${{ github.run_number }}-${{ github.run_attempt }}
+          path: out/screenshots/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - name: Link actual browser screenshots
+        env:
+          SCREENSHOT_ID: ${{ steps.screenshots.outputs.artifact-id }}
         run: |
-          UW_LICENSE_DIR="$ANDROID_HOME/licenses" UW_ROOT="$RUNNER_TEMP/uw" bash scripts/setup-android.sh
-          grep '^SUCCESS ' "$RUNNER_TEMP/uw/status"
+          printf '\n[実際のゲーム画面・ポータル画面](%s/%s/actions/runs/%s/artifacts/%s)\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$SCREENSHOT_ID" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify hosted Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk"
+          test -s "$sdk/licenses/android-sdk-license"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$manager" ]]; then manager="$(command -v sdkmanager)"; fi
+          if [[ ! -s "$sdk/platforms/android-35/android.jar" || ! -x "$sdk/build-tools/34.0.0/apksigner" || ! -x "$sdk/platform-tools/adb" ]]; then
+            "$manager" --sdk_root="$sdk" 'platforms;android-35' 'build-tools;34.0.0' 'platform-tools' </dev/null
+          fi
+          test -s "$sdk/platforms/android-35/android.jar"
+          test -x "$sdk/build-tools/34.0.0/aapt"
+          test -x "$sdk/build-tools/34.0.0/apksigner"
+          javac -version | grep '^javac 21\.'
+          "$sdk/build-tools/34.0.0/apksigner" version
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk" "$sdk" >> "$GITHUB_ENV"
+          printf '%s\n' "$sdk/build-tools/34.0.0" "$sdk/platform-tools" >> "$GITHUB_PATH"
       - name: Build and verify debug APK
         run: |
-          source "$RUNNER_TEMP/uw/env.sh"
           npm run apk
           echo '### APK の署名、アプリ ID、版、同梱ファイルを確認済み' >> "$GITHUB_STEP_SUMMARY"
           cat out/*.sha256 >> "$GITHUB_STEP_SUMMARY"
@@ -57,13 +100,16 @@ jobs:
       - name: Link the verified run and APK
         env:
           UW_ARTIFACT_ID: ${{ steps.apk.outputs.artifact-id }}
+          UW_SCREENSHOT_ARTIFACT_ID: ${{ steps.screenshots.outputs.artifact-id }}
         run: node scripts/release.cjs --tested
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: dist
           retention-days: 1
 
   publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/preview'
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 5

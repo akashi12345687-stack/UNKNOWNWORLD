@@ -31,6 +31,10 @@ def run(playwright):
         p.wait_for_function("!document.querySelector('.legend57 button')")
         assert not errors, errors
     assert p.locator('.range57 rect').count()==44
+    if os.getenv('UW_GAME_SCREENSHOT'):
+        p.locator('.field44').scroll_into_view_if_needed()
+        p.evaluate('document.fonts.ready')
+        p.screenshot(path=os.environ['UW_GAME_SCREENSHOT'], full_page=True, animations='disabled')
     tap(0,0)
     assert js('pos31')==[3,3]
     tap(1,1)
