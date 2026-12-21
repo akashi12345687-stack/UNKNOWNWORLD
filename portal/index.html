@@ -35,13 +35,13 @@ footer{margin-top:45px;border-top:1px solid #c9c8b6;padding:25px 0;font-size:12p
 <div id="build" class="actions">
 <div><small>開発ビルド　 /　 Ver.{{version}}</small><strong>{{result}}</strong></div>
 <a href="{{actions}}">テスト結果を見る ↗</a>
-<a href="{{artifact}}">Android APK の取得 ↗</a>
+{{update}}
 </div>
 <section>
 <div id="news"><h2>更新履歴</h2>{{notes}}</div>
 <aside><img src="./play/assets/images/e8661268e0841d63.webp" alt="風の谷の街道"><h3>旅の記録を引き継ぐには</h3>
 <p>ブラウザ版の進行はこの端末のブラウザに保存されます。端末の変更前に「設定」からバックアップを保存してください。</p>
-<p>APK は GitHub にログインし、成功した実行の Artifacts から取得できます。保存期間は7日間です。CI 版は検証用の一時署名です。既存アプリの更新には使わないでください。</p></aside>
+<p>固定署名を確認できた場合のみ更新用 APK を7日間配布します。更新前にバックアップを保存し、競合した場合はアプリを削除せず署名を確認してください。</p></aside>
 </section></main>
 <footer>AKASHI APP STUDIO<a href="#">ページの先頭へ ↑</a></footer>
 </body></html>

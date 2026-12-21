@@ -8,7 +8,7 @@ apk=android/app/build/outputs/apk/debug/app-debug.apk
 apksigner verify "$apk" > /dev/null
 version=$(node -p "require('./package.json').version.slice(0,-2)")
 aapt dump badging "$apk" > android/app/build/badging.txt
-grep -F "package: name='com.akashi.unknownworld' versionCode='${version#0.}' versionName='$version'" android/app/build/badging.txt
+grep -F "package: name='com.akashi.unknownworld' versionCode='${UW_VERSION_CODE:-58}' versionName='$version'" android/app/build/badging.txt
 python3 - "$apk" <<'PY'
 import sys, zipfile
 from pathlib import Path
@@ -18,6 +18,4 @@ with zipfile.ZipFile(sys.argv[1]) as z:
             assert z.read("assets/public/"+str(p.relative_to("dist/play")))==p.read_bytes(), p
     assert not any(n.endswith((".keystore",".jks",".pem",".env")) for n in z.namelist())
 PY
-mkdir -p out
-cp "$apk" "out/UNKNOWNWORLD-$version-debug.apk"
-(cd out && sha256sum "UNKNOWNWORLD-$version-debug.apk" > "UNKNOWNWORLD-$version-debug.apk.sha256")
+echo "Test APK verified. This intermediate file is not an update artifact."

@@ -7,3 +7,4 @@
 - Linux では bash scripts/setup-android.sh の成功後、シェルごとに source "${UW_ROOT:-/workspace/.unknownworld}/env.sh" を実行する。既存鍵の場所を確認する。ライセンス同意の代行や証明書検証の無効化は禁止。
 - npm ci --no-audit、npm test、npm run apk で検証する。生成物は dist/ と out/ に限定し、リポジトリ全体を配信しない。変更ファイル、検証範囲、未検証事項、署名の用途を日本語で報告する。
 - CI は信頼された preview ブランチを対象とし、定期実行、自己更新ループ、無制限のリトライを追加しない。外部入力をそのままコマンドや Codex の指示にしない。
+- 更新用 APK は docs/android-signing.md に従う。Gradle の中間 APK を更新用として渡さない。固定証明書の SHA-256、アプリ ID、versionCode の全確認を必須とし、不一致時は停止する。端末のアプリやデータを削除しない。

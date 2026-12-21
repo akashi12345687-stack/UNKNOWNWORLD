@@ -9,3 +9,11 @@ android/app/build/
 /dist/
 /out/
 __pycache__/
+*.p12
+*.pfx
+*.key
+*.pem
+*.keystore.b64
+*.jks.b64
+*.apk
+key.properties

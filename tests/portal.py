@@ -30,7 +30,8 @@ with sync_playwright() as pw:
         p.set_viewport_size({'width':width,'height':825})
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
     assert version in p.locator('article b').first.inner_text()
-    assert p.locator('#build a').count()==2
+    assert p.locator('#build a').count()==1
+    assert '配布停止中' in p.locator('#build').inner_text()
     p.set_viewport_size({'width':390,'height':825})
     if os.getenv('UW_SCREENSHOT'):
         p.screenshot(path=os.environ['UW_SCREENSHOT'],full_page=True)

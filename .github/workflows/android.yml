@@ -15,6 +15,7 @@ jobs:
     if: github.ref == 'refs/heads/preview' && github.repository == 'akashi12345687-stack/UNKNOWNWORLD' && !github.event.repository.private
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    environment: android-update
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,19 +39,34 @@ jobs:
         run: |
           UW_LICENSE_DIR="$ANDROID_HOME/licenses" UW_ROOT="$RUNNER_TEMP/uw" bash scripts/setup-android.sh
           grep '^SUCCESS ' "$RUNNER_TEMP/uw/status"
-      - name: Build and verify debug APK
+      - name: Build test APK and validate contents
         run: |
           source "$RUNNER_TEMP/uw/env.sh"
+          export UW_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))
+          echo "UW_VERSION_CODE=$UW_VERSION_CODE" >> "$GITHUB_ENV"
           npm run apk
-          echo '### APK の署名、アプリ ID、版、同梱ファイルを確認済み' >> "$GITHUB_STEP_SUMMARY"
-          cat out/*.sha256 >> "$GITHUB_STEP_SUMMARY"
+          bash tests/signature.sh
+          echo "### APK ID・同梱ファイルを確認済み (versionCode $UW_VERSION_CODE)" >> "$GITHUB_STEP_SUMMARY"
+          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/build-tools/34.0.0" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - name: Sign only with the enrolled update certificate
+        id: signing
+        env:
+          UW_KEYSTORE_B64: ${{ secrets.UW_KEYSTORE_B64 }}
+          UW_KEY_ALIAS: ${{ secrets.UW_KEY_ALIAS }}
+          UW_STORE_PASSWORD: ${{ secrets.UW_STORE_PASSWORD }}
+          UW_KEY_PASSWORD: ${{ secrets.UW_KEY_PASSWORD }}
+          UW_SIGNER_SHA256: ${{ secrets.UW_SIGNER_SHA256 }}
+        run: bash scripts/ci-sign.sh
       - uses: actions/upload-artifact@v4
+        if: steps.signing.outputs.file != ''
         id: apk
         with:
-          name: UNKNOWNWORLD-debug-${{ github.run_number }}-${{ github.run_attempt }}
+          name: UNKNOWNWORLD-update-${{ github.run_number }}-${{ github.run_attempt }}
           path: |
-            out/*.apk
-            out/*.apk.sha256
+            out/updates/${{ steps.signing.outputs.file }}
+            out/updates/${{ steps.signing.outputs.file }}.sha256
           if-no-files-found: error
           retention-days: 7
           compression-level: 0

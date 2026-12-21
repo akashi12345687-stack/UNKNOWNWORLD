@@ -48,12 +48,12 @@ const repo='https://github.com/akashi12345687-stack/UNKNOWNWORLD';
 const run = process.env.GITHUB_RUN_ID;
 const tested = process.argv.includes('--tested') && /^\d+$/.test(run) && /^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA);
 const url = tested ? repo+'/actions/runs/'+run : repo+'/actions/workflows/android.yml?query=branch%3Apreview';
-const artifact = tested && /^\d+$/.test(process.env.UW_ARTIFACT_ID)
-  ? url+'/artifacts/'+process.env.UW_ARTIFACT_ID : url+'#artifacts';
+const artifact = tested && /^[1-9]\d*$/.test(process.env.UW_ARTIFACT_ID)
+  ? url+'/artifacts/'+process.env.UW_ARTIFACT_ID : null;
 const html = fs.readFileSync('portal/index.html','utf8')
   .replaceAll('{{version}}',label).replaceAll('{{actions}}',url)
-  .replace('{{artifact}}',artifact)
-  .replace('{{result}}',tested ? 'テスト・APK検証 合格 · '+process.env.GITHUB_SHA.slice(0,7) : '実行履歴を確認')
+  .replace('{{update}}',artifact ? '<a href="'+artifact+'">更新用 APK の取得 ↗</a>' : '<span>更新用 APK は配布停止中</span>')
+  .replace('{{result}}',tested ? '動作テスト合格 · '+process.env.GITHUB_SHA.slice(0,7) : '実行履歴を確認')
   .replace('{{notes}}',()=>notes);
 // Only approved runtime files go to Pages. Never copy a checkout or a signing directory.
 fs.rmSync('dist',{recursive:true,force:true});
