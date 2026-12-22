@@ -1,0 +1,66 @@
+{
+  "assets/novel/bg/lake.webp": {
+    "bytes": 594232,
+    "sha256": "67eba6a8b51ad0ac15817a470ad8492f05e29c787c2960fc258241b2e52d8eeb"
+  },
+  "assets/novel/bg/valley.webp": {
+    "bytes": 601260,
+    "sha256": "9ef851910a2c8671f956d1c06f8d24c26ea7aa4840070e1cd3f6aa71c11ca76d"
+  },
+  "assets/novel/bg/village.webp": {
+    "bytes": 535352,
+    "sha256": "b10f7f48bcde9ab17ba81d1c1118ba4863c6cb8c629f30bf2a0711ce80998168"
+  },
+  "assets/novel/cast/beetle-neutral.webp": {
+    "bytes": 343774,
+    "sha256": "125abd06cf6b4330908209e2699482581980f012853c9c30dcf882b62b481e77"
+  },
+  "assets/novel/cast/mio-face-neutral.webp": {
+    "bytes": 99816,
+    "sha256": "30d07e5db333fc3de1e11f6d0acf00ec8c119d1dfc782bd92fd28e5fd79fcaeb"
+  },
+  "assets/novel/cast/mio-face-resolve.webp": {
+    "bytes": 97658,
+    "sha256": "b2877f0bd4df925bde68d228f3b09a0f0e8bb7d006dd9baa4f434592a7a27233"
+  },
+  "assets/novel/cast/mio-face-sad.webp": {
+    "bytes": 101492,
+    "sha256": "dd77bc8090731432f3e5ad8c16e7ac5a0c12c1bf488ee3943c552ae2c4576ec0"
+  },
+  "assets/novel/cast/mio-face-smile.webp": {
+    "bytes": 98652,
+    "sha256": "a63e12f9b2403e5045840b1148e8e3ea72e2cf8e6af64cc3f4309dd32040a342"
+  },
+  "assets/novel/cast/mio-face-surprise.webp": {
+    "bytes": 99056,
+    "sha256": "5d3e7a2287d78c5dceaade9faa7669a9562af82fb6b11df4278220e507322be5"
+  },
+  "assets/novel/cast/mio-face-thinking.webp": {
+    "bytes": 100336,
+    "sha256": "480728664678d5086a3ba5fe49bdc13765091c54cd7c40925e10a4d1d96e00ec"
+  },
+  "assets/novel/cast/mio-neutral.webp": {
+    "bytes": 99816,
+    "sha256": "30d07e5db333fc3de1e11f6d0acf00ec8c119d1dfc782bd92fd28e5fd79fcaeb"
+  },
+  "assets/novel/cast/mio-resolve.webp": {
+    "bytes": 97658,
+    "sha256": "b2877f0bd4df925bde68d228f3b09a0f0e8bb7d006dd9baa4f434592a7a27233"
+  },
+  "assets/novel/cast/mio-sad.webp": {
+    "bytes": 101492,
+    "sha256": "dd77bc8090731432f3e5ad8c16e7ac5a0c12c1bf488ee3943c552ae2c4576ec0"
+  },
+  "assets/novel/cast/mio-smile.webp": {
+    "bytes": 98652,
+    "sha256": "a63e12f9b2403e5045840b1148e8e3ea72e2cf8e6af64cc3f4309dd32040a342"
+  },
+  "assets/novel/cast/mio-surprise.webp": {
+    "bytes": 99056,
+    "sha256": "5d3e7a2287d78c5dceaade9faa7669a9562af82fb6b11df4278220e507322be5"
+  },
+  "assets/novel/cast/mio-thinking.webp": {
+    "bytes": 100336,
+    "sha256": "480728664678d5086a3ba5fe49bdc13765091c54cd7c40925e10a4d1d96e00ec"
+  }
+}

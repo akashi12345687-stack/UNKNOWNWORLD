@@ -41,6 +41,13 @@ for (const file of files) {
   assert.equal(data.length,manifest[file].bytes);
   assert.equal(crypto.createHash('sha256').update(data).digest('hex'),manifest[file].sha256,file);
 }
+const novelManifest = require('../novel-asset-manifest.json');
+for (const [file, meta] of Object.entries(novelManifest)) {
+  assert.match(file,/^assets\/novel\/(bg|cast)\/[a-z-]+\.webp$/);
+  const data=fs.readFileSync('www/'+file);
+  assert.equal(data.length,meta.bytes,file);
+  assert.equal(crypto.createHash('sha256').update(data).digest('hex'),meta.sha256,file);
+}
 const escape = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const notes = releases.map(r=>'<article><b>Ver.'+r.version+'</b><div><h3>'+escape(r.title)+'</h3>'+
   r.notes.map(n=>'<p>'+escape(n)+'</p>').join('')+'</div></article>').join('');
@@ -57,10 +64,10 @@ const html = fs.readFileSync('portal/index.html','utf8')
   .replace('{{notes}}',()=>notes);
 // Only approved runtime files go to Pages. Never copy a checkout or a signing directory.
 fs.rmSync('dist',{recursive:true,force:true});
-for (const name of ['index.html','game.js','explore.css','explore.js',...files]) {
+for (const name of ['index.html','game.js','explore.css','explore.js','novel-stage.html','novel-prototype.html','novel-stage.css','novel-effects.css','novel-cast.css','novel-journal.css','novel-prototype.js','novel-stage-runtime.js','novel-cast.js','novel-music.js','novel-cinema.js','novel-cinema.css','novel-stage-cues.json',...files,...Object.keys(novelManifest)]) {
   const to = 'dist/play/'+name;
   fs.mkdirSync(require('node:path').dirname(to),{recursive:true});
   fs.copyFileSync('www/'+name,to);
 }
 fs.writeFileSync('dist/index.html',html);
-console.log('Ver.'+label+' / 46 assets verified / dist/play/');
+console.log('Ver.'+label+' / legacy and novel assets verified / dist/play/');

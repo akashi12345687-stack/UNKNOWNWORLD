@@ -1,0 +1,15 @@
+{
+  "id": "UW-QA-GRAPH-20261222-1827",
+  "base": "9716a8cce728f4e4c79b411dc01650c6d3317f9b",
+  "scenes": 66,
+  "reachable": 66,
+  "paths": 32,
+  "ends": [
+    "mine_end"
+  ],
+  "bad": [],
+  "cycles": [],
+  "missingCues": [],
+  "saveKeyPreserved": true,
+  "scope": "Static graph traversal only; no browser, save roundtrip or Android test."
+}

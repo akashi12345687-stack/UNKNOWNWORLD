@@ -1,0 +1,1 @@
+UW-CINEMA-20261222 — base b4a1dd72fc4ad5cad77fa8b8bccf1e098018b9f3 (archive label). Added village background, Mio bust expressions, weather, speech synthesis, regional synth motifs. Other backgrounds and CG absent; village fallback. No APK or GitHub push. node tests/novel.cjs passed; browser not verified.

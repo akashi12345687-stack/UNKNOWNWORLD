@@ -25,6 +25,7 @@ with sync_playwright() as pw:
     p.on('pageerror',lambda e: errors.append(str(e)))
     p.on('dialog',lambda d: d.accept())
     p.route('**/*',respond)
+    p.emulate_media(reduced_motion='reduce')
     p.goto(base)
     for width in [320,390,1024]:
         p.set_viewport_size({'width':width,'height':825})
@@ -36,7 +37,21 @@ with sync_playwright() as pw:
     if os.getenv('UW_SCREENSHOT'):
         p.screenshot(path=os.environ['UW_SCREENSHOT'],full_page=True)
     p.locator('.play').tap()
-    p.wait_for_url(base+'play/')
+    p.wait_for_url(base+'play/novel-stage.html')
+    p.wait_for_function("document.querySelector('#uw-background').naturalWidth > 0")
+    p.wait_for_function("['cast-beetle','cast-mio'].every(id => !document.getElementById(id).hidden)")
+    p.locator('#next').click()
+    p.locator('#save').click()
+    novel_save = p.evaluate("localStorage.getItem('uw.novel.prototype.v1')")
+    assert json.loads(novel_save)['id'] == 'square'
+    p.reload()
+    p.locator('#load').click()
+    assert p.evaluate('state.id') == 'square'
+    screenshot = os.getenv('UW_NOVEL_SCREENSHOT')
+    if screenshot:
+        p.screenshot(path=screenshot, full_page=True)
+    p.get_by_role('link', name='旧RPG版を開く').click()
+    p.wait_for_url(base+'play/index.html')
     assert version in p.title()
     save = dict(xp=32,crystal=3,done=[0],entries=[],found35=['wind:0','water:1'],
                 clues37=['wind:0'],travel09=dict(current='water',visited=['wind','water'],finished=[]))
@@ -50,6 +65,7 @@ with sync_playwright() as pw:
     p.evaluate("localStorage.setItem('unknown-world-v01','{bad')")
     p.reload()
     assert p.evaluate("!!loadWarning09 && !save() && localStorage.getItem('unknown-world-v01')==='{bad'")
+    assert p.evaluate("localStorage.getItem('uw.novel.prototype.v1')") == novel_save
     assert not errors,errors
     browser.close()
     print('Mobile portal, offline subpath, regional discoveries, corrupt-save protection OK')

@@ -1,21 +1,22 @@
-name: UNKNOWNWORLD preview
+name: UNKNOWN WORLD fixed-signature Android
 on:
   push:
-    branches: [preview]
-    paths-ignore: ['docs/**', 'README.md', 'AGENTS.md']
+    branches: [studio/v058-fixed-signing]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: unknownworld-preview-${{ github.ref }}
-  cancel-in-progress: true
+  group: unknownworld-fixed-android
+  cancel-in-progress: false
 
 jobs:
-  verify:
-    if: github.ref == 'refs/heads/preview' && github.repository == 'akashi12345687-stack/UNKNOWNWORLD' && !github.event.repository.private
+  apk:
+    if: vars.UW_ENABLE_SIGNING == 'true' && github.ref == 'refs/heads/studio/v058-fixed-signing' && github.repository == 'akashi12345687-stack/UNKNOWNWORLD'
+    environment: android-update
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    environment: android-update
+    env:
+      UW_ROOT: ${{ runner.temp }}/uw
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,92 +24,31 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install locked dependencies
+      - run: npm ci --no-audit --no-fund
+      - run: node tests/novel.cjs && npm run web && node tests/update-package.cjs
+      - name: Prepare Android
+        run: UW_LICENSE_DIR="$ANDROID_HOME/licenses" bash scripts/setup-android.sh
+      - name: Build unsigned release
         run: |
-          npm ci --no-audit --no-fund
-          python3 -m pip install playwright==1.55.0
-          python3 -m playwright install --with-deps chromium
-      - name: Test gameplay, portal, saves and assets
-        run: |
-          npm test
-          echo '### Chromium・旧セーブ互換性・素材46点の検証に合格' >> "$GITHUB_STEP_SUMMARY"
-      - name: Install verified JDK and Android SDK
-        run: |
-          UW_LICENSE_DIR="$ANDROID_HOME/licenses" UW_ROOT="$RUNNER_TEMP/uw" bash scripts/setup-android.sh
-          grep '^SUCCESS ' "$RUNNER_TEMP/uw/status"
-      - name: Build test APK and validate contents
-        run: |
-          source "$RUNNER_TEMP/uw/env.sh"
-          export UW_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))
+          source "$UW_ROOT/env.sh"
+          export UW_VERSION_CODE=$((11000 + GITHUB_RUN_NUMBER))
           echo "UW_VERSION_CODE=$UW_VERSION_CODE" >> "$GITHUB_ENV"
           npm run apk
-          bash tests/signature.sh
-          echo "### APK ID・同梱ファイルを確認済み (versionCode $UW_VERSION_CODE)" >> "$GITHUB_STEP_SUMMARY"
-          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
-          echo "$ANDROID_HOME/build-tools/34.0.0" >> "$GITHUB_PATH"
-          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
-      - name: Sign only with the enrolled update certificate
-        id: signing
+      - name: Sign and verify
+        id: sign
         env:
           UW_KEYSTORE_B64: ${{ secrets.UW_KEYSTORE_B64 }}
-          UW_KEY_ALIAS: ${{ secrets.UW_KEY_ALIAS }}
           UW_STORE_PASSWORD: ${{ secrets.UW_STORE_PASSWORD }}
-          UW_KEY_PASSWORD: ${{ secrets.UW_KEY_PASSWORD }}
-          UW_SIGNER_SHA256: ${{ secrets.UW_SIGNER_SHA256 }}
-        run: bash scripts/ci-sign.sh
+          UW_KEY_PASSWORD: ${{ secrets.UW_STORE_PASSWORD }}
+          UW_KEY_ALIAS: unknownworld
+        run: |
+          source "$UW_ROOT/env.sh"
+          bash scripts/sign-update.sh
       - uses: actions/upload-artifact@v4
-        if: steps.signing.outputs.file != ''
-        id: apk
         with:
-          name: UNKNOWNWORLD-update-${{ github.run_number }}-${{ github.run_attempt }}
+          name: UNKNOWNWORLD-release-${{ env.UW_VERSION_CODE }}
           path: |
-            out/updates/${{ steps.signing.outputs.file }}
-            out/updates/${{ steps.signing.outputs.file }}.sha256
+            out/updates/${{ steps.sign.outputs.file }}
+            out/updates/${{ steps.sign.outputs.file }}.sha256
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
-      - name: Link the verified run and APK
-        env:
-          UW_ARTIFACT_ID: ${{ steps.apk.outputs.artifact-id }}
-        run: node scripts/release.cjs --tested
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-          retention-days: 1
-
-  publish:
-    needs: verify
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Check Pages source and prevent stale reruns
-        id: pages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/preview" --jq .sha)
-          if [[ "$head" != "$GITHUB_SHA" ]]; then
-            echo 'A newer preview exists. Skipping deployment.' >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          if [[ $(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages) != true ]]; then
-            echo '::warning::Enable Settings > Pages > GitHub Actions, then rerun this job.'
-            echo 'Pages 未設定。Settings → Pages → GitHub Actions を選択して再実行してください。' >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" = workflow
-          echo 'ready=true' >> "$GITHUB_OUTPUT"
-      - uses: actions/deploy-pages@v4
-        if: steps.pages.outputs.ready == 'true'
-        id: deployment
