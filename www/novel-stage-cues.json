@@ -1,0 +1,82 @@
+{
+  "id": "UW-STAGE-CUES-20261222",
+  "base": "082c52b1053e2401e132285e76e6d4c3e3e54148",
+  "assetStatus": "pending",
+  "scenes": {
+    "start": [
+      "village",
+      "neutral",
+      "light"
+    ],
+    "square": [
+      "village",
+      "neutral",
+      "light"
+    ],
+    "bread": [
+      "village",
+      "neutral",
+      "light"
+    ],
+    "reply": [
+      "village",
+      "surprise",
+      "light"
+    ],
+    "baker": [
+      "village",
+      "neutral",
+      "light"
+    ],
+    "mio": [
+      "village",
+      "thinking",
+      "petals"
+    ],
+    "beetle": [
+      "village",
+      "surprise",
+      "petals"
+    ],
+    "laugh": [
+      "village",
+      "smile",
+      "petals"
+    ],
+    "gate": [
+      "gate",
+      "neutral",
+      "wind"
+    ],
+    "warning": [
+      "gate",
+      "resolve",
+      "wind"
+    ],
+    "promise": [
+      "gate",
+      "thinking",
+      "wind"
+    ],
+    "home": [
+      "gate",
+      "smile",
+      "wind"
+    ],
+    "world": [
+      "gate",
+      "smile",
+      "wind"
+    ],
+    "road": [
+      "road",
+      "neutral",
+      "wind"
+    ],
+    "end": [
+      "road",
+      "smile",
+      "wind"
+    ]
+  }
+}
