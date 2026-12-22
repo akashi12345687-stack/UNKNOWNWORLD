@@ -5,6 +5,7 @@ function applyStageCue(id,speaker){
  if(!root||!cue)return;
  [root.dataset.location,root.dataset.emotion,root.dataset.weather]=cue;
  root.dataset.speaker=speaker;
+ if(typeof uwMusic!== "undefined")uwMusic.cue(cue[0]);
  const progress=document.getElementById('stage-progress');
  if(progress)progress.value=Math.min(14,Object.keys(stageCues).indexOf(id)+1-(id==='world'||id==='road'||id==='end'?1:0));
 }
