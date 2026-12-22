@@ -1,0 +1,26 @@
+{
+  "id": "UW-QA-20261222-13",
+  "date": "2026-12-22",
+  "base": "59b9b1f266235965b0d171ab4b5b7846db75628a",
+  "tests": {
+    "targets": true,
+    "cues": true,
+    "dom": true,
+    "saveKey": true
+  },
+  "sceneCount": 15,
+  "findings": [
+    "選択肢場面では次へボタンが無効になるため、全文表示は本文タップに依存する。",
+    "aria-live が文字ごとに更新されるため読み上げの実機確認が必要。",
+    "演出JSONと実行用JSの二重管理は将来の不整合リスク。"
+  ],
+  "dependencies": [
+    "www/novel-prototype.js",
+    "www/novel-stage.html",
+    "www/novel-stage-cues.json"
+  ],
+  "integration": "次回は全文表示操作の統一と演出データの単一化を専用ブランチで検証。",
+  "limitations": "静的検査のみ。ブラウザ、Android、署名、APK未検証。",
+  "handoff": "pending",
+  "integrationStatus": "pending"
+}
