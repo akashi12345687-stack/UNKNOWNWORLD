@@ -1,0 +1,196 @@
+{
+  "id": "UW-MUSIC-20261222-11",
+  "date": "2026-12-22T11:00:00+09:00",
+  "base": "ff87ab8677efe377666becc96111f173fbe964bf",
+  "stage": "音楽演出",
+  "status": "draft_unintegrated_unhanded",
+  "title": "帰る道の旋律",
+  "bpm": 84,
+  "meter": [
+    4,
+    4
+  ],
+  "beats": 16,
+  "layers": [
+    {
+      "id": "flute",
+      "notes": [
+        {
+          "pitch": 62,
+          "beat": 0,
+          "duration": 1
+        },
+        {
+          "pitch": 65,
+          "beat": 1,
+          "duration": 1
+        },
+        {
+          "pitch": 67,
+          "beat": 2,
+          "duration": 1
+        },
+        {
+          "pitch": 69,
+          "beat": 3,
+          "duration": 1
+        },
+        {
+          "pitch": 67,
+          "beat": 4,
+          "duration": 1
+        },
+        {
+          "pitch": 65,
+          "beat": 5,
+          "duration": 1
+        },
+        {
+          "pitch": 62,
+          "beat": 6,
+          "duration": 1
+        },
+        {
+          "pitch": 60,
+          "beat": 7,
+          "duration": 1
+        },
+        {
+          "pitch": 62,
+          "beat": 8,
+          "duration": 1
+        },
+        {
+          "pitch": 65,
+          "beat": 9,
+          "duration": 1
+        },
+        {
+          "pitch": 69,
+          "beat": 10,
+          "duration": 1
+        },
+        {
+          "pitch": 67,
+          "beat": 11,
+          "duration": 1
+        },
+        {
+          "pitch": 65,
+          "beat": 12,
+          "duration": 1
+        },
+        {
+          "pitch": 64,
+          "beat": 13,
+          "duration": 1
+        },
+        {
+          "pitch": 62,
+          "beat": 14,
+          "duration": 1
+        },
+        {
+          "pitch": 62,
+          "beat": 15,
+          "duration": 1
+        }
+      ]
+    },
+    {
+      "id": "strings",
+      "notes": [
+        {
+          "pitch": 50,
+          "beat": 0,
+          "duration": 4
+        },
+        {
+          "pitch": 53,
+          "beat": 4,
+          "duration": 4
+        },
+        {
+          "pitch": 55,
+          "beat": 8,
+          "duration": 4
+        },
+        {
+          "pitch": 50,
+          "beat": 12,
+          "duration": 4
+        }
+      ]
+    },
+    {
+      "id": "drum",
+      "notes": [
+        {
+          "pitch": 36,
+          "beat": 0,
+          "duration": 0.25
+        },
+        {
+          "pitch": 36,
+          "beat": 2,
+          "duration": 0.25
+        },
+        {
+          "pitch": 36,
+          "beat": 4,
+          "duration": 0.25
+        },
+        {
+          "pitch": 36,
+          "beat": 6,
+          "duration": 0.25
+        },
+        {
+          "pitch": 36,
+          "beat": 8,
+          "duration": 0.25
+        },
+        {
+          "pitch": 36,
+          "beat": 10,
+          "duration": 0.25
+        },
+        {
+          "pitch": 36,
+          "beat": 12,
+          "duration": 0.25
+        },
+        {
+          "pitch": 36,
+          "beat": 14,
+          "duration": 0.25
+        }
+      ]
+    }
+  ],
+  "variants": [
+    [
+      "flute",
+      "strings",
+      "drum"
+    ],
+    [
+      "flute",
+      "strings"
+    ],
+    [
+      "flute"
+    ]
+  ],
+  "rules": [
+    "記憶喪失の物語段階で次の小節境界に切替",
+    "日記閲覧では記憶状態を変更しない",
+    "既存音源・セーブを変更しない"
+  ],
+  "dependencies": [
+    "既存BGM管理APIの確認",
+    "音源レンダリングと聴感確認"
+  ],
+  "integration": "専用ブランチで既存BGM管理に接続し、オフライン再生と音量設定を検証。名称・音色は提案。",
+  "validation": "音符28件の範囲・時間、レイヤー参照を検証。音声未生成。"
+}
