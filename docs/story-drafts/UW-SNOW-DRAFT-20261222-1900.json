@@ -1,0 +1,97 @@
+{
+  "id": "UW-SNOW-DRAFT-20261222-1900",
+  "base": "43a474f7ee554949290f3464cbee4b73851219b6",
+  "date": "2026-12-22",
+  "status": "draft; not integrated",
+  "entry": "snow_arrival",
+  "previous": "mine_end",
+  "scenes": {
+    "snow_arrival": {
+      "speaker": "語り",
+      "text": "雪の向こうに砦の灯が見えた。門の前ではアルヴィンが旅人の名を確かめていた。",
+      "next": "snow_guard"
+    },
+    "snow_guard": {
+      "speaker": "アルヴィン",
+      "text": "帰還の記録は剣と同じくらい大切だ。誰がまだ外にいるか、忘れてはならない。",
+      "next": "snow_lamp"
+    },
+    "snow_lamp": {
+      "speaker": "ミオ",
+      "text": "あの窓だけ、昼間なのに灯がついているね。",
+      "next": "snow_promise"
+    },
+    "snow_promise": {
+      "speaker": "アルヴィン",
+      "text": "帰らない仲間の家だ。家族は灯を消さないと決めている。",
+      "next": "snow_family"
+    },
+    "snow_family": {
+      "speaker": "住民",
+      "text": "待つだけじゃないよ。私は明日も砦の手袋を縫う。帰ってくる人には必要だからね。",
+      "next": "snow_choice"
+    },
+    "snow_choice": {
+      "speaker": "アルヴィン",
+      "text": "外の捜索は旅晶の余力が足りない。今夜はどう過ごす？",
+      "choices": [
+        [
+          "家族の話を聞く",
+          "snow_listen"
+        ],
+        [
+          "砦の装備を整える",
+          "snow_repair"
+        ]
+      ]
+    },
+    "snow_listen": {
+      "speaker": "主人公",
+      "text": "家族の話を聞こう。記録に残すかどうかも本人に聞きたい。",
+      "next": "snow_listenreply"
+    },
+    "snow_listenreply": {
+      "speaker": "住民",
+      "text": "名前は書いていい。でも、最後の手紙は私だけのものにしておくれ。",
+      "next": "snow_end"
+    },
+    "snow_repair": {
+      "speaker": "主人公",
+      "text": "まず砦の装備を整えよう。次に出る人を無事に帰したい。",
+      "next": "snow_repairreply"
+    },
+    "snow_repairreply": {
+      "speaker": "アルヴィン",
+      "text": "ガルドの修理技術が役に立つ。明日のためにできることをしよう。",
+      "next": "snow_end"
+    },
+    "snow_end": {
+      "speaker": "ミオ",
+      "text": "待つ人にも、旅立つ人にも、明日がある。今日の灯を忘れないよ。"
+    }
+  },
+  "journal": {
+    "snow_listenreply": [
+      "灯の家",
+      "名前の記録は許された。手紙の内容は本人のものとして残さない。"
+    ],
+    "snow_repairreply": [
+      "明日の装備",
+      "ガルドの技術を砦へ伝えた。"
+    ],
+    "snow_end": [
+      "待つ人の明日",
+      "帰還を待つ人にも自分の仕事と暮らしがある。"
+    ]
+  },
+  "dependencies": [
+    "existing novel scene engine",
+    "Alvin existing character canon verification"
+  ],
+  "integration": "After confirming character canon, append scenes and connect mine_end; add cues, chapter label and diary records. No save schema change.",
+  "validation": {
+    "reachable": 11,
+    "total": 11,
+    "paths": 2
+  }
+}
