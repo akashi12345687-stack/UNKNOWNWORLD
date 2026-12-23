@@ -10,18 +10,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  apk:
+  build:
     if: vars.UW_ENABLE_SIGNING == 'true' && github.ref == 'refs/heads/studio/v058-fixed-signing' && github.repository == 'akashi12345687-stack/UNKNOWNWORLD'
-    environment: android-update
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       UW_ROOT: ${{ runner.temp }}/uw
+    outputs:
+      sha256: ${{ steps.build.outputs.sha256 }}
+      version-code: ${{ steps.build.outputs.version_code }}
+      artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22.16.0'
       - run: npm ci --no-audit --no-fund
@@ -29,24 +32,75 @@ jobs:
       - name: Prepare Android
         run: UW_LICENSE_DIR="$ANDROID_HOME/licenses" bash scripts/setup-android.sh
       - name: Build unsigned release
+        id: build
+        shell: bash
         run: |
           source "$UW_ROOT/env.sh"
           export UW_VERSION_CODE=$((11000 + GITHUB_RUN_NUMBER))
-          echo "UW_VERSION_CODE=$UW_VERSION_CODE" >> "$GITHUB_ENV"
           npm run apk
+          apk=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          digest=$(sha256sum "$apk")
+          echo "sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
+          echo "version_code=$UW_VERSION_CODE" >> "$GITHUB_OUTPUT"
+      - name: Upload unsigned APK for this run
+        id: unsigned
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: unsigned-${{ github.run_id }}-${{ github.run_attempt }}
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    if: vars.UW_ENABLE_SIGNING == 'true' && github.ref == 'refs/heads/studio/v058-fixed-signing' && github.repository == 'akashi12345687-stack/UNKNOWNWORLD'
+    environment: android-update
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /scripts/sign-update.sh
+            /scripts/verify-unsigned-apk.sh
+            /scripts/release-cert.sha256
+            /scripts/apk-identity.py
+            /scripts/verify-release-assets.py
+            /www/
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: ${{ runner.temp }}/unsigned-apk
+      - name: Verify same-run artifact SHA-256
+        shell: bash
+        env:
+          UW_UNSIGNED_SHA256: ${{ needs.build.outputs.sha256 }}
+        run: bash scripts/verify-unsigned-apk.sh "$RUNNER_TEMP/unsigned-apk/app-release-unsigned.apk" "$UW_UNSIGNED_SHA256"
+      - name: Check runner signing tools
+        shell: bash
+        run: |
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          test -x "$tools/apksigner"
+          test -x "$tools/aapt"
+          command -v keytool
+          echo "$tools" >> "$GITHUB_PATH"
       - name: Sign and verify
         id: sign
+        shell: bash
         env:
           UW_KEYSTORE_B64: ${{ secrets.UW_KEYSTORE_B64 }}
           UW_STORE_PASSWORD: ${{ secrets.UW_STORE_PASSWORD }}
           UW_KEY_PASSWORD: ${{ secrets.UW_STORE_PASSWORD }}
           UW_KEY_ALIAS: unknownworld
-        run: |
-          source "$UW_ROOT/env.sh"
-          bash scripts/sign-update.sh
-      - uses: actions/upload-artifact@v4
+          UW_VERSION_CODE: ${{ needs.build.outputs.version-code }}
+        run: bash scripts/sign-update.sh "$RUNNER_TEMP/unsigned-apk/app-release-unsigned.apk"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: UNKNOWNWORLD-release-${{ env.UW_VERSION_CODE }}
+          name: UNKNOWNWORLD-release-${{ needs.build.outputs.version-code }}
           path: |
             out/updates/${{ steps.sign.outputs.file }}
             out/updates/${{ steps.sign.outputs.file }}.sha256

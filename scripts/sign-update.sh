@@ -23,12 +23,12 @@ fi
 test -s "${UW_KEYSTORE:?Missing existing keystore}"
 actual=$(keytool -exportcert -keystore "$UW_KEYSTORE" -storepass:env UW_STORE_PASSWORD -alias "$UW_KEY_ALIAS" | sha256sum | cut -d' ' -f1)
 [[ "$actual" == "$UW_SIGNER_SHA256" ]] || { echo 'Key rejected: unexpected certificate' >&2; exit 1; }
-input=android/app/build/outputs/apk/release/app-release-unsigned.apk
+input=${1:-android/app/build/outputs/apk/release/app-release-unsigned.apk}
 apksigner sign --ks "$UW_KEYSTORE" --ks-key-alias "$UW_KEY_ALIAS" \
   --ks-pass env:UW_STORE_PASSWORD --key-pass env:UW_KEY_PASSWORD \
   --v4-signing-enabled false --out "$tmp/signed.apk" "$input"
 unset UW_STORE_PASSWORD UW_KEY_PASSWORD
-version=$(node -p "require('./package.json').version.slice(0,-2)")
+version=$(python3 -c 'import json; print(json.load(open("package.json"))["version"].removesuffix(".0"))')
 python3 scripts/apk-identity.py "$tmp/signed.apk" --pin "$UW_SIGNER_SHA256" --version "$version" --code "$UW_VERSION_CODE"
 python3 scripts/verify-release-assets.py "$tmp/signed.apk"
 result="UNKNOWNWORLD-$version-$UW_VERSION_CODE.apk"
