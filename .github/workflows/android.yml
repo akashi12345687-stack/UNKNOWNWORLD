@@ -1,7 +1,7 @@
 name: UNKNOWN WORLD fixed-signature Android
 on:
   push:
-    branches: [studio/v058-fixed-signing]
+    branches: [studio/v058-fixed-signing, studio/v060-integration]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/studio/v058-fixed-signing' && github.repository == 'akashi12345687-stack/UNKNOWNWORLD'
+    if: (github.ref == 'refs/heads/studio/v058-fixed-signing' || github.ref == 'refs/heads/studio/v060-integration') && github.repository == 'akashi12345687-stack/UNKNOWNWORLD'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
@@ -46,7 +46,7 @@ jobs:
           echo "version_code=$UW_VERSION_CODE" >> "$GITHUB_OUTPUT"
           printf 'Unsigned APK verified (versionCode %s, SHA-256 %s)\n' "$UW_VERSION_CODE" "${digest%% *}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload unsigned APK for this run
-        if: vars.UW_ENABLE_SIGNING == 'true'
+        if: vars.UW_ENABLE_SIGNING == 'true' && github.ref == 'refs/heads/studio/v058-fixed-signing'
         id: unsigned
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
