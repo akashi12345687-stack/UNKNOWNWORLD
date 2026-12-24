@@ -14,8 +14,6 @@ jobs:
     if: github.ref == 'refs/heads/studio/v058-fixed-signing' && github.repository == 'akashi12345687-stack/UNKNOWNWORLD'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env:
-      UW_ROOT: ${{ runner.temp }}/uw
     outputs:
       sha256: ${{ steps.build.outputs.sha256 }}
       version-code: ${{ steps.build.outputs.version_code }}
@@ -30,7 +28,11 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: node tests/novel.cjs && npm run web && node tests/update-package.cjs
       - name: Prepare Android
-        run: UW_LICENSE_DIR="$ANDROID_HOME/licenses" bash scripts/setup-android.sh
+        shell: bash
+        run: |
+          export UW_ROOT="$RUNNER_TEMP/uw"
+          echo "UW_ROOT=$UW_ROOT" >> "$GITHUB_ENV"
+          UW_LICENSE_DIR="$ANDROID_HOME/licenses" bash scripts/setup-android.sh
       - name: Build unsigned release
         id: build
         shell: bash
