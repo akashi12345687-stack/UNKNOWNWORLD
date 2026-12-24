@@ -10,7 +10,10 @@ function journalText(){const visited=[...new Set([...state.history,state.id])];r
 let typing=null, pendingText='';
 function finishText(){clearInterval(typing);typing=null;el('line').textContent=pendingText;el('next').disabled=!scenes[state.id].next;for(const b of el('choices').children)b.disabled=false;}
 function showText(value){clearInterval(typing);pendingText=value;const chars=Array.from(value);if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches){finishText();return;}let i=0;el('line').textContent='';typing=setInterval(()=>{i++;el('line').textContent=chars.slice(0,i).join('');if(i>=chars.length)finishText();},25);}
-function render(){const s=scenes[state.id];el('chapter').textContent=state.id.startsWith('snow_')?'第五章・雪の砦':state.id.startsWith('mine_')?'第四章・赤土坑道':state.id.startsWith('marsh_')?'第三章・翡翠湿原':state.id.startsWith('lake_')?'第二章・水鏡の里':state.id.startsWith('valley_')?'第一章・風の谷':'序章・まだ何も書かれていない本';if(typeof applyStageCue==='function')applyStageCue(state.id,s.speaker);el('speaker').textContent=s.speaker;showText(s.text);if(typeof uwCinema!=="undefined")uwCinema.scene(state.id,s.speaker,s.text);el('choices').replaceChildren();for(const [label,target] of s.choices||[]){const b=document.createElement('button');b.textContent=label;b.disabled=typing!==null;b.onclick=()=>go(target);el('choices').append(b)}el('next').disabled=typing===null&&!s.next;if(!s.next)stop();}
+function render(){const s=scenes[state.id];el('chapter').textContent=state.id.startsWith('snow_')?'第五章・雪の砦':state.id.startsWith('mine_')?'第四章・赤土坑道':state.id.startsWith('marsh_')?'第三章・翡翠湿原':state.id.startsWith('lake_')?'第二章・水鏡の里':state.id.startsWith('valley_')?'第一章・風の谷':'序章・まだ何も書かれていない本';if(typeof applyStageCue==='function')applyStageCue(state.id,s.speaker);el('speaker').textContent=s.speaker;
+ const ending=el('chapter-end');
+ if(ending)ending.hidden=state.id!=='snow_end';
+ showText(s.text);if(typeof uwCinema!=="undefined")uwCinema.scene(state.id,s.speaker,s.text);el('choices').replaceChildren();for(const [label,target] of s.choices||[]){const b=document.createElement('button');b.textContent=label;b.disabled=typing!==null;b.onclick=()=>go(target);el('choices').append(b)}el('next').disabled=typing===null&&!s.next;if(!s.next)stop();}
 function go(id){if(!Object.hasOwn(scenes,id))return;state.history.push(state.id);state.id=id;const m=scenes[id].memory;if(m&&!state.diary.includes(m))state.diary.push(m);render()}
 function stop(){clearInterval(timer);timer=null;el('auto').textContent='オート'}
 el('next').onclick=()=>{if(typing!==null){finishText();return;}go(scenes[state.id].next);};el('line').onclick=()=>{if(typing!==null)finishText();};el('log').onclick=()=>el('extra').textContent=[...state.history,state.id].map(id=>scenes[id].speaker+'：'+scenes[id].text).join('\n');el('diary').onclick=()=>{stop();finishText();const book=el('journal-book');if(!book||typeof book.showModal!=='function'){el('extra').textContent=journalText();return;}const pages=[...new Set([...state.history,state.id])].filter(id=>Object.hasOwn(journalEntries,id)).map(id=>journalEntries[id]);let page=0;function draw(){const entry=pages[page];el('journal-title').textContent=entry?entry[0]:'白いページ';el('journal-body').textContent=entry?entry[1]:'まだ記録はありません。';el('journal-count').textContent=pages.length?(page+1)+' / '+pages.length:'0 / 0';el('journal-prev').disabled=page===0;el('journal-next').disabled=page+1>=pages.length;}el('journal-prev').onclick=()=>{if(page>0){page--;draw();}};el('journal-next').onclick=()=>{if(page+1<pages.length){page++;draw();}};el('journal-close').onclick=()=>book.close();book.onclose=()=>el('diary').focus();draw();if(!book.open)book.showModal();};
@@ -82,6 +85,8 @@ const fieldNotes = [
   {after:'mine_craft', title:'旅晶の覆い', text:'汚れによる曇りと表面の傷みを区別し、その結果から修理を判断する。'}
 ];
 const revisits = [
+  {after:'lake_techreply', title:'風の谷・百年後の花畑', text:'種子を預かるラウネは、ミナの試験用の溝の脇に小さな札を立てた。芽が出た日だけでなく、出なかった場所も記す。ミオは、次に来る人が同じ土を掘り返さずに済むよう、札の位置をエミルの図に描き込んだ。'},
+  {after:'snow_guard', title:'雪の砦・鐘守イリス', text:'鐘守イリスは同じ時刻の光を比べ、曇りの日には欄外に雲の形を描く。ガルドに渡した写しには、布で汚れを落とした日も添えた。明るくなった面と曇りが残った面を区別して記したところ、離れた工房でも次に調べる場所を話し合えた。'},
   {after:'lake_end', title:'風の谷・水番のミナ（新規）', text:'再訪の折、ミナはエミルの図を受け取り、苗床の端で溝を一本だけ試した。下流の家の桶が満ちる時刻を測り、時間が遅れる日は溝を閉じることにした。ミオは、谷で加えた決まりも図の裏に書き、水鏡の里へ返した。'},
   {after:'snow_repairreply', title:'赤土坑道・砦からの返事', text:'ガルドの工房に、砦で使われた覆いが届いた。留め具に編み紐が足されている。手袋を外さずに開けられるよう、砦の修繕係が変えたのだ。ガルドは弟子と一緒に同じ長さで結んでみた。'}
 ];
@@ -109,4 +114,31 @@ if (el('field-book')?.showModal) {
   el('knowledge').onclick = () => openFieldBook(fieldNotes, '知識図鑑');
   el('revisit').onclick = () => openFieldBook(revisits, '各地の再訪記録');
   el('field-close').onclick = () => el('field-book').close();
+}
+
+
+const titleScreen = document.getElementById('novel-title');
+if (typeof HTMLDialogElement !== 'undefined' && titleScreen instanceof HTMLDialogElement) {
+  const continueButton = el('novel-continue');
+  try {
+    restoreNovel(localStorage.getItem(key));
+  } catch {
+    continueButton.hidden = true;
+  }
+  el('novel-start').onclick = () => {
+    titleScreen.close();
+    el('next').focus();
+  };
+  continueButton.onclick = () => {
+    try {
+      applyNovelSave(restoreNovel(localStorage.getItem(key)));
+      titleScreen.close();
+      el('next').focus();
+    } catch {
+      el('novel-title-status').textContent = '保存データを読めません。はじめから進めます。';
+      continueButton.hidden = true;
+    }
+  };
+  titleScreen.addEventListener('cancel', event => event.preventDefault());
+  titleScreen.showModal();
 }

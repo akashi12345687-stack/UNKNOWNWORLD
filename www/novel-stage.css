@@ -4,3 +4,35 @@ main {background: linear-gradient(155deg, #233c37, #35291e);}
 [aria-label="作品選択"] a {color:#efd9a4;}
 #save-transfer {max-width:90vw;}
 #save-transfer-text {max-width:100%;}
+
+#novel-title {
+  width: min(44rem, 94vw);
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid #c9a968;
+  border-radius: 14px;
+  color: #fff1d1;
+  background: linear-gradient(90deg, #171f1ded, #171f1d7a),
+    url('assets/novel/bg/village.webp') center / cover;
+}
+#novel-title::backdrop { background: #090e0ddc; }
+.title-panel { padding: clamp(20px, 5vw, 52px); }
+.title-panel h2 { font-size: clamp(28px, 6vw, 58px); margin: .3em 0; }
+.title-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.title-actions a { color: #efd9a4; }
+#chapter-end { font-weight: bold; }
+@media (orientation: landscape) and (max-height: 520px) {
+  main {
+    grid-template-columns: minmax(92px, 15vw) minmax(0, 1fr);
+    grid-template-rows: auto minmax(108px, 1fr) auto auto;
+    gap: 5px;
+    padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left));
+  }
+  main .stage { min-height: 108px; }
+  main article { min-height: 0; padding: 6px 12px; }
+  main header nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  main button { min-height: 34px; padding: 4px 8px; }
+  main #line { font-size: clamp(15px, 2.3vw, 19px); margin: 4px 0; }
+  main #choices { max-width: min(64%, 24rem); }
+  main footer { flex-wrap: wrap; }
+}

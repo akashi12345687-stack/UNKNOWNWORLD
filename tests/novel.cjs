@@ -58,8 +58,8 @@ assert.match(el('field-content').children[0]?.textContent ?? el('field-content')
 el('field-close').onclick();
 vm.runInContext("state.history.push('lake_end', 'lake_reply', 'snow_repairreply')", context);
 el('revisit').onclick();
-assert.equal(el('field-content').children.length, 4);
-assert.match(el('field-content').children[0].textContent, /ミナ/);
+assert.equal(el('field-content').children.length, 6);
+assert(el('field-content').children.some(e=>/ミナ/.test(e.textContent)));
 el('field-close').onclick();
 el('knowledge').onclick();
 assert(el('field-content').children.some(e=>e.textContent==='水を分ける浅い溝'));

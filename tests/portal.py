@@ -38,6 +38,9 @@ with sync_playwright() as pw:
         p.screenshot(path=os.environ['UW_SCREENSHOT'],full_page=True)
     p.locator('.play').tap()
     p.wait_for_url(base+'play/novel-stage.html')
+    p.set_viewport_size({'width':844,'height':390})
+    p.locator('#novel-start').tap()
+    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
     p.wait_for_function("document.querySelector('#uw-background').naturalWidth > 0")
     p.wait_for_function("['cast-beetle','cast-mio'].every(id => !document.getElementById(id).hidden)")
     p.locator('#next').click()
@@ -45,8 +48,27 @@ with sync_playwright() as pw:
     novel_save = p.evaluate("localStorage.getItem('uw.novel.prototype.v1')")
     assert json.loads(novel_save)['id'] == 'square'
     p.reload()
-    p.locator('#load').click()
+    p.locator('#novel-continue').tap()
     assert p.evaluate('state.id') == 'square'
+    p.locator('#save-transfer-open').tap()
+    assert json.loads(p.locator('#save-transfer-text').input_value())['id'] == 'square'
+    p.locator('#save-transfer-close').tap()
+    p.locator('#music-toggle').tap()
+    p.wait_for_function("document.getElementById('music-toggle').textContent === '音楽 ON'")
+    p.locator('#music-toggle').tap()
+    while p.evaluate('state.id') != 'snow_end':
+        choice = p.locator('#choices button').first
+        if choice.count():
+            choice.tap()
+        else:
+            p.locator('#next').tap()
+    assert p.locator('#chapter-end').is_visible()
+    p.locator('#knowledge').tap()
+    assert '守護晶の観察' in p.locator('#field-content').inner_text()
+    p.locator('#field-close').tap()
+    p.locator('#revisit').tap()
+    assert '鐘守イリス' in p.locator('#field-content').inner_text()
+    p.locator('#field-close').tap()
     screenshot = os.getenv('UW_NOVEL_SCREENSHOT')
     if screenshot:
         p.screenshot(path=screenshot, full_page=True)
