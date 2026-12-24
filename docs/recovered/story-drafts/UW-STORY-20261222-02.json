@@ -1,0 +1,160 @@
+{
+  "id": "UW-STORY-20261222-02",
+  "date": "2026-12-22T02:02:27+09:00",
+  "base": "ff87ab8677efe377666becc96111f173fbe964bf",
+  "status": "draft-unintegrated",
+  "dependencies": [
+    "journal adapter",
+    "quest event adapter"
+  ],
+  "characters": [
+    {
+      "id": "uw.orne",
+      "name": "オルネ",
+      "age": 67,
+      "job": "記憶織り職人",
+      "appearance": "白銀の三つ編み、深緑の衣装",
+      "family": "亡夫",
+      "goal": "文字を読めない人にも歴史を伝える",
+      "secret": "最後の一段を織ることを恐れている",
+      "home": "未確定"
+    },
+    {
+      "id": "uw.raune",
+      "name": "ラウネ",
+      "age": 19,
+      "job": "種子保存士",
+      "appearance": "栗色の短髪、琥珀の瞳、革鞄",
+      "family": "未確定",
+      "goal": "失われた土地に花を戻す",
+      "secret": "発芽しなかった種の記録も残している",
+      "home": "未確定"
+    },
+    {
+      "id": "uw.erdo",
+      "name": "エルド",
+      "age": 42,
+      "job": "帰還鐘の管理人",
+      "appearance": "白髪混じりの黒髪、藍の作業着",
+      "family": "帰還を待つ妹",
+      "goal": "旅人の帰還を知らせる",
+      "secret": "妹のための鐘の音を練習している",
+      "home": "未確定"
+    }
+  ],
+  "quest": {
+    "id": "uw.seed.future",
+    "title": "百年後の花畑",
+    "chapters": [
+      {
+        "id": "meet",
+        "dialogue": [
+          [
+            "ラウネ",
+            "種は、帰る場所を覚えていると思う？"
+          ],
+          [
+            "ミオ",
+            "分からない。でも育て方なら記録できる。"
+          ]
+        ]
+      },
+      {
+        "id": "ruin",
+        "condition": "旅晶の安全な帰還余力を確認",
+        "dialogue": [
+          [
+            "ラウネ",
+            "今日はここまで。種のために誰かを失いたくない。"
+          ]
+        ]
+      },
+      {
+        "id": "choice",
+        "choices": [
+          {
+            "id": "take",
+            "text": "許可された種を一部持ち帰る",
+            "next": "preserve"
+          },
+          {
+            "id": "leave",
+            "text": "現地に残して位置と状態を記録する",
+            "next": "record"
+          }
+        ]
+      },
+      {
+        "id": "preserve",
+        "dialogue": [
+          [
+            "ラウネ",
+            "全部が芽を出すわけじゃない。それも記録してね。"
+          ]
+        ]
+      },
+      {
+        "id": "record",
+        "dialogue": [
+          [
+            "ミオ",
+            "ここに残すことも、守ることなんだね。"
+          ]
+        ]
+      },
+      {
+        "id": "revisit",
+        "condition": "季節経過かつ再訪",
+        "outcomes": [
+          "発芽",
+          "未発芽",
+          "現地未確認"
+        ],
+        "dialogue": [
+          [
+            "ラウネ",
+            "結果がどうでも、次の人が同じ失敗をしないようにしよう。"
+          ]
+        ]
+      }
+    ]
+  },
+  "journal": [
+    {
+      "id": "uw.journal.seed.01",
+      "trigger": "meet",
+      "title": "私たちの知らない春",
+      "body": "自分では見ることのできない景色のために、楽しそうに働く人がいた。私の日記も、いつか知らない誰かが読むのだろうか。",
+      "visibility": "public"
+    },
+    {
+      "id": "uw.journal.seed.02",
+      "trigger": "record",
+      "title": "残すという選択",
+      "body": "持ち帰らなかった種の場所を記した。手に入れることだけが発見ではない。",
+      "visibility": "public"
+    }
+  ],
+  "items": [
+    {
+      "id": "uw.item.seedbox",
+      "name": "百年種子箱",
+      "maker": "ラウネ",
+      "origin": "未確定",
+      "rarity": "職人製",
+      "acquisition": "本人の許可",
+      "effect": "種子記録を解放。旅晶回復なし"
+    },
+    {
+      "id": "uw.item.weave",
+      "name": "記憶織りの布",
+      "maker": "オルネ",
+      "origin": "未確定",
+      "rarity": "一点物",
+      "acquisition": "本人からの贈り物",
+      "effect": "文化記録を解放"
+    }
+  ],
+  "integration": "既存ID照合後、イベントアダプタに接続。日記は追記のみ、旧セーブには空の記録を追加し既存キーを保持。秘密は公開日記に出さない。",
+  "validation": "JSON roundtrip, unique IDs and choice target checks only; runtime untested"
+}

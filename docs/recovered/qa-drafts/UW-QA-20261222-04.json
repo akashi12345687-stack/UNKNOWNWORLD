@@ -1,0 +1,31 @@
+{
+  "id": "UW-QA-20261222-04",
+  "date": "2026-12-22T04:01:00+09:00",
+  "base": "ff87ab8677efe377666becc96111f173fbe964bf",
+  "dependencies": [
+    "UW-STORY-20261222-02",
+    "UW-MUSIC-20261222-03"
+  ],
+  "checks": {
+    "unique_ids": true,
+    "choice_targets": true,
+    "journal_triggers": true,
+    "music_dependency": true,
+    "notes_in_range": true,
+    "chord_bars": true
+  },
+  "findings": [
+    "条件が自然言語のみで機械実行不可。既存イベントアダプタへの接続が必要。",
+    "通常章の遷移先が明示されていない。再訪条件と分岐の保存を定義する。",
+    "日記の公開範囲は既存セーブに追記し、秘密を公開しない。",
+    "CI 50801541933: APK upload skipped, Pages deploy skipped. CI success is not release success."
+  ],
+  "releaseGate": [
+    "既存セーブをバックアップし、旧版からの移行・再起動・重複解放防止を実機確認",
+    "署名証明書一致とversionCode増加を確認してから更新APKを配布",
+    "Pages公開承認と実際の配信を確認"
+  ],
+  "status": "unintegrated",
+  "handoff": "not delivered",
+  "integration": "Codex: review draft data and implement adapter in separate branch; do not merge main or publish. Add regression tests for both routes, revisit, duplicate journal, unknown save fields."
+}

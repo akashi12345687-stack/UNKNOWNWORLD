@@ -1,0 +1,88 @@
+{
+  "id": "UW-INTEGRATION-20261222-05",
+  "date": "2026-12-22T04:58:03+09:00",
+  "base": "ff87ab8677efe377666becc96111f173fbe964bf",
+  "status": "release-blocked; handoff not delivered",
+  "inputs": [
+    {
+      "id": "UW-STORY-20261222-02",
+      "commit": "131cd9834f5a0cc8d971b63b39a2f1dacce155fc",
+      "path": "docs/story-drafts/UW-STORY-20261222-02.json"
+    },
+    {
+      "id": "UW-MUSIC-20261222-03",
+      "commit": "fc91afa9e2dfd965b899f7810299d188d26a6021",
+      "path": "docs/music-drafts/UW-MUSIC-20261222-03.json"
+    },
+    {
+      "id": "UW-QA-20261222-04",
+      "commit": "ef52ffb89aaf3aef4b3c9ca77c68ce1a5dfc7c6c",
+      "path": "docs/qa-drafts/UW-QA-20261222-04.json"
+    }
+  ],
+  "observed": {
+    "run": 50801541933,
+    "ci": "success",
+    "updateArtifact": "skipped",
+    "pagesDeploy": "skipped",
+    "onlyArtifact": {
+      "id": 17436603947,
+      "name": "github-pages",
+      "expires": "2026-12-22T21:36:01+09:00"
+    },
+    "signing": "ci-sign.sh exits successfully when all signing inputs absent; actual reason requires logs; no signed artifact verified"
+  },
+  "proposedAdapter": {
+    "initial": "meet",
+    "transitions": [
+      [
+        "meet",
+        "advance",
+        "ruin"
+      ],
+      [
+        "ruin",
+        "safeReturnConfirmed",
+        "choice"
+      ],
+      [
+        "choice",
+        "take",
+        "preserve"
+      ],
+      [
+        "choice",
+        "leave",
+        "record"
+      ],
+      [
+        "preserve",
+        "seasonElapsedAndRevisit",
+        "revisit"
+      ],
+      [
+        "record",
+        "seasonElapsedAndRevisit",
+        "revisit"
+      ]
+    ],
+    "journalMode": "append by stable ID; preserve unknown save keys; never publish secrets",
+    "unsafeReturn": "stay in ruin or retreat using existing game mechanics; no free crystal recovery"
+  },
+  "acceptance": [
+    "Both routes persist after restart",
+    "Unsafe return blocks exploration",
+    "Revisit requires season change and actual visit",
+    "Journal entries remain unique and previous text unchanged",
+    "Existing save fields survive migration",
+    "Music obeys volume and offline playback",
+    "Compare installed and candidate signing certificates and increasing versionCode; verify actual device update without uninstall",
+    "Do not publish Pages without approval"
+  ],
+  "handoff": "Codex: fetch pinned inputs, inspect existing save/event APIs and PR #2; implement adapter on separate branch, add tests, render music offline, do not merge or publish. Report actual screenshots and signed APK only if verified.",
+  "limitations": [
+    "No runtime test or APK generated in this run",
+    "Adapter conditions are proposals, not existing APIs",
+    "No direct Codex launch tool identified"
+  ]
+}
