@@ -51,3 +51,17 @@ el('save-transfer-load').onclick();el('save').onclick();
 assert.equal(storage.get('uw.novel.prototype.v1'),snapshot);
 assert.equal(storage.get('unknown-world-v01'),'{"xp":12}');
 console.log('Verified legacy novel save, chapter transition, choice, journal, cast and backup');
+
+const beforeNotes = storage.get('uw.novel.prototype.v1');
+el('knowledge').onclick();
+assert.match(el('field-content').children[0]?.textContent ?? el('field-content').textContent, /守護晶|旅を進める/);
+el('field-close').onclick();
+vm.runInContext("state.history.push('lake_end', 'lake_reply', 'snow_repairreply')", context);
+el('revisit').onclick();
+assert.equal(el('field-content').children.length, 4);
+assert.match(el('field-content').children[0].textContent, /ミナ/);
+el('field-close').onclick();
+el('knowledge').onclick();
+assert(el('field-content').children.some(e=>e.textContent==='水を分ける浅い溝'));
+assert.equal(storage.get('uw.novel.prototype.v1'), beforeNotes);
+console.log('Verified discovery gating, revisit entries and unchanged stored save');
