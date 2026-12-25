@@ -1,0 +1,58 @@
+name: UNKNOWN WORLD Ver.0.70 Prologue APK
+on:
+  push:
+    branches: [studio/v070-prologue]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'akashi12345687-stack/UNKNOWNWORLD' && !github.event.repository.private && github.ref == 'refs/heads/studio/v070-prologue'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Build debug APK
+        shell: bash
+        run: |
+          export JAVA_HOME="${JAVA_HOME_17_X64:?JDK 17 not installed}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          test -s "$ANDROID_HOME/platforms/android-35/android.jar"
+          gradle :app:assembleDebug --no-daemon
+      - name: Verify APK and bundled source
+        shell: bash
+        run: |
+          sdk="$ANDROID_HOME/build-tools/35.0.0"
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          "$sdk/apksigner" verify --verbose --print-certs "$apk"
+          "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/prologue-badging.txt"
+          grep -F "package: name='com.akashi.unknownworld.prologue' versionCode='70' versionName='0.70'" "$RUNNER_TEMP/prologue-badging.txt"
+          grep -F "launchable-activity: name='com.akashi.unknownworld.prologue.MainActivity'" "$RUNNER_TEMP/prologue-badging.txt"
+          python3 - "$apk" <<'PY'
+          import re, sys, zipfile
+          from pathlib import Path
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert z.testzip() is None
+              source = Path('app/src/main/assets/index.html').read_bytes()
+              assert z.read('assets/index.html') == source
+              for asset in Path('app/src/main/assets').rglob('*'):
+                  if asset.is_file():
+                      assert z.read('assets/' + asset.relative_to('app/src/main/assets').as_posix()) == asset.read_bytes()
+              assert not any(n.lower().endswith(('.keystore','.p12','.jks','.pem')) for n in z.namelist())
+              print('Verified HTML and embedded media byte-for-byte:', len(re.findall(rb'data:(?:image|audio)/',source)), 'references')
+          PY
+          mkdir -p out
+          cp "$apk" out/UNKNOWN-WORLD-0.70-prologue.apk
+          (cd out && sha256sum UNKNOWN-WORLD-0.70-prologue.apk | tee UNKNOWN-WORLD-0.70-prologue.apk.sha256)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: UNKNOWN-WORLD-0.70-prologue
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
